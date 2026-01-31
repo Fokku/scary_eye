@@ -1,0 +1,307 @@
+\documentclass[11pt,twoside,a4paper]{article}
+%NOTE: This report format is 
+
+\newcommand{\appname}{Scary Eye}
+\newcommand{\reporttitle}{Proposal: {Scary Eye -- AR Characters from Everyday Objects}}
+\newcommand{\reportauthorOne}{Yeo Kai Yuan}
+\newcommand{\cidOne}{2403201}
+\newcommand{\reportauthorTwo}{Loh Wen Xuan}
+\newcommand{\cidTwo}{2401561}
+\newcommand{\reportauthorThree}{Muhammad Ridwan Putra Jasni}
+\newcommand{\cidThree}{2401684}
+\newcommand{\reportauthorFour}{Kannan s/o Rajamohan}
+\newcommand{\cidFour}{2401517}
+\newcommand{\reportauthorFive}{Chng Zong Han}
+\newcommand{\cidFive}{2401892}
+\newcommand{\reporttype}{Coursework}
+\bibliographystyle{plain}
+
+% include files that load packages and define macros
+\input{includes} % various packages needed for maths etc.
+\input{notation} % short-hand notation and macros
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{document}
+% front page
+\input{titlepage}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%% table of content
+%If a table of content is needed, simply uncomment the following lines
+\tableofcontents
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%% Main document
+
+\section{Project Idea and Motivation}
+
+    \textbf{\appname} is an Android augmented reality (AR) application that transforms
+    everyday objects into interactive characters to promote active learning. The application
+    is motivated by concerns over young children’s screen usage, where prolonged passive
+    consumption has been linked to negative effects on early learning and well-being
+    \cite{CNAChildScreenLimits, CNAEarlyScreenExposure}.\\
+
+    Research shows that interactive and context-aware AR experiences can support vocabulary
+    learning by encouraging active engagement and contextual interaction rather than passive
+    viewing \cite{ARVRVocab2024}. Guided by these findings, \appname{} leverages real-world
+    object interaction to reframe mobile device usage as an exploratory and learning-oriented
+    experience.\\
+
+    Using the device camera, the application detects surrounding objects and overlays animated
+    visual elements onto them. User interaction triggers AI-generated characters with distinct
+    dialogue, encouraging curiosity-driven exploration of the physical environment.\\
+
+    \textbf{Target Users:}
+    The application targets a broad demographic including children (ages 6+), families,
+    educators, and creative professionals. It serves as both an entertainment platform and an
+    educational tool for teaching object recognition and creative storytelling.\\
+
+    \textbf{Inspiration:}
+    This project is inspired by the potential of combining AR with generative AI to create
+    engaging, personalized experiences. Recent advancements in multimodal large language
+    models (LLMs) like Google's Gemini, coupled with efficient on-device object detection via
+    TensorFlow Lite, have made such applications feasible on mobile devices.\\
+
+    \textbf{Impact:}
+    \appname\ promotes creativity, imagination, and environmental awareness by encouraging
+    users to observe and interact with their surroundings in novel ways. For children, it
+    provides an engaging platform for learning object names and characteristics through guided,
+    selectable dialogue options in a safe and controlled environment.\\
+
+    To support continuity across devices, user progress (e.g., sticker collection and quest
+    status) will be synced via Firebase after login. Core AI-driven interactions require network
+    connectivity, while previously synchronized data can still be viewed through a local cache
+    when offline.
+
+\section{Related Work}
+
+    \begin{enumerate}
+        \item \textbf{Google Lens}: A visual search tool that identifies objects, text, and
+        landmarks through the camera. While Lens focuses on information retrieval,
+        \appname\ transforms detection results into interactive entertainment experiences
+        rather than factual lookups.
+
+        \item \textbf{Pok\'emon GO} \cite{pokemon2016}: A pioneering AR game that places
+        virtual creatures in real-world environments. Unlike Pok\'emon GO's pre-designed
+        characters, \appname\ generates unique characters dynamically based on detected
+        real-world objects, offering infinite variety and personalization.
+
+        \item \textbf{Quiver Vision} \cite{quiver2024}: An educational AR application that
+        brings physical coloring pages to life as 3D animated models. Users print specific
+        ``trigger'' pages, color them manually, and then use the app to overlay digital
+        animations that mirror their unique color choices. Unlike Quiver's requirement for
+        predefined trigger pages, \appname\ works with any real-world object without
+        preparation, offering spontaneous discovery and interaction.
+    \end{enumerate}
+
+    \textbf{Differentiation:}
+    \appname\ distinguishes itself by combining real-time object detection with generative AI
+    to create contextually relevant characters on-demand. Unlike existing apps that use
+    predefined content, every character in \appname\ is uniquely generated based on the
+    object type, environment, and user context.
+
+\section{Implementation of Key Aspects}
+
+    We will implement \textbf{three key aspects} of mobile application development:
+
+    \subsection{Mobile Multimedia}
+
+        \textbf{Augmented Reality:} ARCore will render 3D eye models and character faces anchored
+        to real-world positions. The AR layer ensures eyes track objects even as the camera moves.
+
+        \textbf{Audio Output:} Characters respond using Android's Text-to-Speech (TTS) system,
+        allowing dialogue to be spoken aloud with configurable voice parameters such as pitch
+        and speed. User interaction remains text-based, with no speech input or voice recognition.
+
+    \subsection{Mobile AI}
+
+        \textbf{Object Detection:} TensorFlow Lite with the EfficientDet-Lite model performs
+        on-device object detection at high frame rates, identifying objects and their bounding
+        boxes without requiring cloud connectivity.
+
+        \textbf{Character Generation:} Google's Gemini API (multimodal LLM) generates character
+        attributes including name, personality, appearance, and dialogue content based on the
+        detected object and environmental context. The API also supports multi-turn interactions
+        by maintaining conversational context across user-selected dialogue options.
+
+    \subsection{Mobile Communication and Cloud Sync}
+
+        \textbf{Firebase:}
+        Firebase Authentication and Firestore are used as the primary persistence layer and source
+        of truth. User data such as sticker collections, quest progress, and saved interactions
+        are associated with a user account and synchronized across multiple devices after login.
+
+        \textbf{Gemini API Communication:}
+        Core application functionality relies on network connectivity, as detected object context
+        and user-selected dialogue options must be sent to the Gemini API to generate characters
+        and dialogue responses. Without an active network connection, AI-driven interactions are
+        temporarily unavailable.
+
+        \textbf{Local Cache and Offline Handling:}
+        To improve responsiveness and user experience, previously synchronized data is cached
+        locally on the device. When connectivity is unavailable, the app clearly indicates that
+        AI interactions are disabled while still allowing users to view previously synced content.
+        Pending updates are synchronized automatically when the network connection is restored.
+
+\section{Software Architecture Diagrams}
+
+    \subsection{Design Justifications and Decisions}
+
+        Latency-sensitive tasks such as object detection and augmented reality interactions are
+        performed directly on the mobile device to ensure responsiveness and preserve user privacy.
+        By using on-device object detection with TensorFlow Lite, the system avoids continuous image
+        uploads and enables real-time interaction during gameplay, which is essential for maintaining
+        user engagement.
+
+        Generative character creation and conversational dialogue are handled through the Gemini API.
+        This design allows computationally intensive natural language generation to be performed in
+        the cloud while keeping real-time perception and interaction logic on-device. This separation
+        balances performance, scalability, and functionality.
+
+        User-related data such as quest progress, sticker unlocks, settings, and interaction history
+        are stored locally first to support offline usage. When network connectivity is available,
+        data is synchronised with Firebase services to ensure persistence across sessions and devices.
+        This offline-first approach improves reliability in environments with unstable connectivity
+        while maintaining a consistent user experience.
+
+    \subsection{Data Flow Diagram Description}
+
+        The data flow diagram illustrates the runtime interaction pipeline of
+        the application. User input originates from the camera feed, touch input, and optional
+        microphone input. Camera frames are processed by a frame processor before being passed to the
+        object detection module, while touch and speech inputs are handled in parallel.
+
+        Detected objects and interaction context are combined by a context builder, which prepares a
+        structured request for the Gemini API. The Gemini response is parsed into character attributes
+        and dialogue content. Output is then rendered through augmented reality overlays and character
+        displays, with dialogue optionally converted into speech via the Text-to-Speech engine.
+
+        Finally, interaction outcomes such as generated characters, quest progress, and rewards are
+        persisted through the data access layer, ensuring both immediate feedback and long-term storage
+        of gameplay progress.
+
+        \begin{figure}[h]
+            \centering
+            \includegraphics[width=0.9\linewidth]{figures/Data_Flow_Diagram.pdf}
+            \caption{Data flow diagram illustrating the runtime interaction pipeline of Scary Eyes.}
+            \label{fig:dataflow}
+        \end{figure}
+
+    \subsection{Architecture Diagram Description}
+
+        The application follows a modular layered architecture consisting of a presentation layer,
+        application logic layer, and data layer. This separation improves maintainability, testability,
+        and scalability.
+
+        \begin{figure}[h]
+            \centering
+            \includegraphics[width=0.9\linewidth]{figures/Software_Architecture_Layer.pdf}
+            \caption{High-level software architecture of Scary Eyes.}
+            \label{fig:architecture}
+        \end{figure}
+
+        The presentation layer handles user interaction and AR rendering using Jetpack Compose and
+        ARCore. Detected objects are passed to the application logic layer, which coordinates object
+        selection, dialogue flow, and AI requests. On-device machine learning enables immediate
+        visual feedback, while cloud-based AI services provide contextual dialogue generation.
+
+        Persistent data such as collected rewards and settings are stored locally using a database,
+        ensuring offline availability where appropriate.
+
+
+        \subsection{Class Diagram Description}
+
+        The class diagram provides a static design view that refines the
+        architectural structure into concrete implementation elements. Boundary classes represent user
+        interface screens and are responsible for capturing user interactions, delegating all processing
+        to controller and manager classes.
+
+        Controller and manager classes encapsulate application logic and coordinate functional domains
+        such as scanning and detection, augmented reality session management, character generation and
+        conversation handling, quest progression, sticker management, settings, media handling,
+        navigation, permissions, and user management.
+
+        Entity classes represent persistent domain objects including users, characters, messages,
+        detection results, augmented reality anchors, quests, streaks, stickers, scenes, and settings.
+        Repositories manage the storage and retrieval of these entities, decoupling business logic from
+        persistence mechanisms. This design reinforces the layered architecture by preventing direct
+        dependencies between the presentation layer and data access components, resulting in a modular,
+        maintainable, and extensible system.
+
+        \begin{figure}[h]
+            \centering
+            \includegraphics[width=0.9\linewidth]{figures/Class_Diagram.pdf}
+            \caption{UML class diagram showing the main boundary, controller/manager, repository, and entity classes in Scary Eyes.}
+            \label{fig:class-diagram}
+        \end{figure}
+
+\section{Implementation Plan}
+
+    The implementation of the Scary Eye App follows an iterative and incremental Agile
+    development approach. Development is organised into three sprints, each delivering a
+    cohesive set of features that build upon the outcomes of the previous sprint. Planning is
+    driven by user stories derived from functional requirements and tracked using GitHub Issues
+    and GitHub Projects.
+
+    The product backlog and sprint backlogs are maintained within GitHub and serve as the primary
+    planning artefacts. Screenshots of the product backlog, sprint backlogs, and the Gantt chart
+    are provided in the appendix to demonstrate alignment between planning and execution.
+
+    \subsection{Sprint 1: Core Application Foundation}
+
+        Sprint 1 focuses on establishing the foundational structure of the application and delivering
+        a functional end-to-end flow for basic user interaction. The primary objective of this sprint
+        is to ensure that users can authenticate, navigate the application, and access core camera-
+        based functionality.
+
+        Planned features for this sprint include the splash screen, onboarding flow, user sign-up and
+        login, session persistence, and logout functionality. Camera permission handling, camera
+        setup, object detection, augmented reality overlays, and object selection via touch are also
+        implemented to enable the core interaction mechanic of the application. In addition, basic
+        navigation, loading indicators, error feedback, and touch-friendly interface elements are
+        included to ensure usability and accessibility.
+
+        By the end of Sprint 1, the application supports authenticated users, provides camera access,
+        detects objects in real time, and displays visual AR feedback, forming a stable foundation for
+        subsequent feature development.
+
+    \subsection{Sprint 2: Core Gameplay and Gamification}
+
+        Sprint 2 builds upon the foundation established in Sprint 1 by introducing the core gameplay
+        mechanics and artificial intelligence features. The goal of this sprint is to enable meaningful
+        character interactions and progression systems that encourage user engagement.
+
+        Features planned for this sprint include the character awakening flow, age-appropriate AI
+        responses, pre-generated response interfaces, network handling for AI responses, character
+        personality logic, and text-to-speech voice output. Gamification elements such as the sticker
+        collection interface, sticker reward system, quest board, daily quest system, and cloud data
+        synchronisation are also implemented.
+
+        At the end of Sprint 2, users are able to interact with generated characters, complete quests,
+        earn rewards, and have their progress persisted locally and synchronised to the cloud.
+
+    \subsection{Sprint 3: Enhancements and System Refinement}
+
+        Sprint 3 focuses on feature enhancements, reliability, and overall application quality. This
+        sprint aims to refine the user experience, improve system robustness, and address remaining
+        functional gaps identified during earlier sprints.
+
+        Features scheduled for this sprint include voice toggle settings, unlocking character skins,
+        weekly quest functionality, streak-based rewards, password recovery, and application stability
+        and performance improvements. Emphasis is placed on improving error handling, optimising
+        performance, and ensuring a smooth and consistent user experience.
+
+        By the completion of Sprint 3, the application is expected to be feature-complete, stable, and
+        ready for final testing and release.
+
+\newpage
+\bibliography{mybib}
+
+\clearpage
+\appendix
+\input{appendix}
+\end{document}
+%%% Local Variables: 
+%%% mode: latex
+%%% TeX-master: t
+%%% End:
